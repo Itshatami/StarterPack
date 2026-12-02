@@ -1,14 +1,19 @@
-const AllExceptionHandler = (app) => {
-  app.use((err, req, res, next) => {
-    console.error(err);
+import ResponseHandler from "../utils/response.handler.js";
 
-    const statusCode = err.statusCode || 500;
+class AllExceptionHandler {
+  static handle(app) {
+    app.use((err, req, res, next) => {
+      console.error(err);
 
-    return res.status(statusCode).json({
-      success: false,
-      error: err.message,
+      const status = err.statusCode || 500;
+
+      return ResponseHandler.error(
+        res,
+        err.message || "Internal server error",
+        status
+      );
     });
-  });
-};
+  }
+}
 
 export default AllExceptionHandler;

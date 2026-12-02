@@ -1,6 +1,8 @@
 import autoBind from "auto-bind";
+
 import CategoryMessages from "./category.messages.js";
 import categoryService from "./category.service.js";
+import ResponseHandler from "../../common/utils/response.handler.js";
 
 class CategoryController {
   #service;
@@ -14,11 +16,19 @@ class CategoryController {
     try {
       const { name, slug, icon, parent } = req.body;
 
-      await this.#service.create({ name, slug, icon, parent });
-
-      return res.status(201).json({
-        message: CategoryMessages.Created,
+      const category = await this.#service.create({
+        name,
+        slug,
+        icon,
+        parent,
       });
+
+      return ResponseHandler.success(
+        res,
+        CategoryMessages.Created,
+        category,
+        201
+      );
     } catch (error) {
       next(error);
     }
@@ -28,7 +38,11 @@ class CategoryController {
     try {
       const categories = await this.#service.find();
 
-      return res.json({ categories });
+      return ResponseHandler.success(
+        res,
+        CategoryMessages.Found,
+        categories
+      );
     } catch (error) {
       next(error);
     }
@@ -40,9 +54,10 @@ class CategoryController {
 
       await this.#service.remove(id);
 
-      return res.json({
-        message: CategoryMessages.Delete,
-      });
+      return ResponseHandler.success(
+        res,
+        CategoryMessages.Delete
+      );
     } catch (error) {
       next(error);
     }

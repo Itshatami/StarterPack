@@ -9,7 +9,7 @@ class AllExceptionHandler {
 
       return ResponseHandler.error(
         res,
-        err.message || "Internal server error",
+        status === 500 ? "Internal server error" : err.message,
         status
       );
     });
